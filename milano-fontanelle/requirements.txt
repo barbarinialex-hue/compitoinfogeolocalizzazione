@@ -1,0 +1,5 @@
+pymongo          # Driver ufficiale per connettere Python a MongoDB
+flask            # Framework per il backend (lo useremo per l'app vera e propria)
+flask-cors       # Necessario per permettere al frontend di comunicare col backend
+python-dotenv    # Per gestire le credenziali del database in sicurezza
+dnspython

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fontanelle di Milano</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Ricerca Fontanelle Milano</h1>
+    </header>
+
+    <main>
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="inputNil" placeholder="Scrivi nome NIL (es. DUOMO)">
+                <button onclick="cercaFontanelle('input')">Cerca Testo</button>
+            </div>
+
+            <div class="divider">oppure</div>
+
+            <div class="search-box">
+                <select id="selectNil">
+                    <option value="">Scegli un quartiere...</option>
+                </select>
+                <button onclick="cercaFontanelle('select')">Cerca da Lista</button>
+            </div>
+
+            <div class="divider">o</div>
+
+            <div class="search-box">
+                <button onclick="attivaClickMappa()" id="btnClickMappa">Clicca sulla mappa</button>
+                <input type="number" id="inputDistanza" placeholder="Distanza (m)" value="500" min="50" max="5000">
+                <button onclick="cercaByDistanza()">Cerca entro distanza</button>
+            </div>
+
+            <div class="divider">o</div>
+
+            <div class="search-box">
+                <button onclick="mostraConteggioNil()">Visualizza conteggio fontanelle per NIL</button>
+            </div>
+
+            <div class="divider">o</div>
+
+            <div class="search-box">
+                <button onclick="visualizzaChoropleth()" id="btnChoropleth">Visualizza Mappa Colorata (NIL)</button>
+            </div>
+        </div>
+
+        <div id="tabellaConteggio" class="tabella-nascosta">
+            <div class="tabella-header">
+                <h2>Fontanelle per NIL</h2>
+                <button class="btn-chiudi" onclick="chiudiTabella()">✕</button>
+            </div>
+            <table id="tableConteggio">
+                <thead>
+                    <tr>
+                        <th>NIL</th>
+                        <th>Numero Fontanelle</th>
+                    </tr>
+                </thead>
+                <tbody id="tabellaBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div id="map"></div>
+
+        <div id="legendaChoropleth" class="legenda-nascosta">
+            <div class="legenda-header">
+                <h3>Legenda - Fontanelle per NIL</h3>
+                <button class="btn-chiudi" onclick="chiudiLegenda()">✕</button>
+            </div>
+            <div class="legenda-content" id="legendaContent">
+            </div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>

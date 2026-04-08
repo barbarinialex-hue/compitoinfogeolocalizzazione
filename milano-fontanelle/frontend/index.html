@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milano Blue Waters Dashboard</title>
+    
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-droplet"></i>
+                <h1>Milano Waters</h1>
+            </div>
+            <button id="hamburgerClose" class="hamburger-close" onclick="toggleSidebar()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Sezione Ricerca per NIL -->
+        <div class="control-card">
+            <h3><i class="fas fa-city"></i> Ricerca per Quartiere</h3>
+            <input type="text" id="inputNil" placeholder="Scrivi nome NIL..." class="input-modern">
+            <button onclick="cercaFontanelle('input')" class="btn-primary">
+                <i class="fas fa-search"></i> Cerca
+            </button>
+            <div class="divider-card"></div>
+            <select id="selectNil" class="input-modern">
+                <option value="">Scegli da lista...</option>
+            </select>
+            <button onclick="cercaFontanelle('select')" class="btn-primary">
+                <i class="fas fa-list"></i> Seleziona
+            </button>
+        </div>
+
+        <!-- Sezione Geolocalizzazione -->
+        <div class="control-card">
+            <h3><i class="fas fa-location-dot"></i> Geolocalizzazione</h3>
+            <button onclick="attivaGeolocalizzazione()" class="btn-secondary">
+                <i class="fas fa-location-crosshairs"></i> Usa GPS
+            </button>
+            <input type="number" id="inputDistanza" placeholder="Distanza (m)" value="500" min="50" max="5000" class="input-modern">
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 8px;">
+                <i class="fas fa-info-circle"></i> Clicca sulla mappa per cercare automaticamente
+            </div>
+        </div>
+
+        <!-- Sezione Analisi -->
+        <div class="control-card">
+            <h3><i class="fas fa-chart-bar"></i> Analisi</h3>
+            <button onclick="mostraConteggioNil()" class="btn-primary">
+                <i class="fas fa-table"></i> Conteggio per NIL
+            </button>
+        </div>
+
+        <!-- Sezione Visualizzazione -->
+        <div class="control-card">
+            <h3><i class="fas fa-map"></i> Visualizzazione</h3>
+            <button onclick="visualizzaChoropleth()" class="btn-secondary" id="btnChoropleth">
+                <i class="fas fa-palette"></i> Mappa Densità
+            </button>
+            <button onclick="pulisciMappa()" class="btn-danger">
+                <i class="fas fa-eraser"></i> Pulisci
+            </button>
+        </div>
+    </aside>
+
+    <!-- Hamburger Menu Button (Mobile) -->
+    <button id="hamburgerOpen" class="hamburger-open" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <div id="map"></div>
+
+        <!-- Tabella Conteggio -->
+        <div id="tabellaConteggio" class="panel-glass tabella-nascosta">
+            <div class="panel-header">
+                <h2><i class="fas fa-table"></i> Fontanelle per NIL</h2>
+                <button class="btn-close" onclick="chiudiTabella()"><i class="fas fa-times"></i></button>
+            </div>
+            <table id="tableConteggio">
+                <thead>
+                    <tr>
+                        <th>NIL</th>
+                        <th>Fontanelle</th>
+                    </tr>
+                </thead>
+                <tbody id="tabellaBody">
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Legenda Choropleth -->
+        <div id="legendaChoropleth" class="panel-glass legenda-nascosta">
+            <div class="panel-header">
+                <h2><i class="fas fa-palette"></i> Legenda Densità</h2>
+                <button class="btn-close" onclick="chiudiLegenda()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="legenda-content" id="legendaContent"></div>
+        </div>
+
+        <!-- Info Geolocalizzazione -->
+        <div id="geoInfo" class="panel-glass geo-info-nascosta">
+            <p id="geoText"></p>
+            <button class="btn-close" onclick="chiudiGeoInfo()"><i class="fas fa-times"></i></button>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
