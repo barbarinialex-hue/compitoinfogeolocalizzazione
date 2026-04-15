@@ -12,6 +12,13 @@ CONNECTION_STRING = "mongodb+srv://barbarini_alex:mQnMD3AtnkEhr##@cluster0.yrnn1
 client = MongoClient(CONNECTION_STRING)
 db = client["MilanoFontanelle"]
 
+# Crea indice geospaziale se non esiste
+try:
+    db.fontanelle.create_index([("geometry", "2dsphere")])
+    print("Indice geospaziale creato con successo")
+except Exception as e:
+    print(f"Indice già esistente o errore: {e}")
+
 # --- ROTTA PRINCIPALE PER SERVIRE IL FRONTEND ---
 @app.route('/')
 def index():
@@ -58,12 +65,6 @@ def get_fontanelle_by_distance():
         lat = float(request.args.get('lat'))
         lon = float(request.args.get('lon'))
         distanza = float(request.args.get('distanza', 500))  # Default 500 metri
-        
-        # Creiamo un indice geospatiale se non esiste
-        try:
-            db.fontanelle.create_index([("geometry", "2dsphere")])
-        except:
-            pass
         
         # Usiamo $geoNear per trovare fontanelle entro la distanza
         # La distanza è in metri

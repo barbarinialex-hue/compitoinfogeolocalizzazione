@@ -12,6 +12,8 @@ let markersLayer = L.layerGroup().addTo(map);
 let choroplethlayer = null;
 let geomarker = null;
 let geocircle = null;
+let userLat = null;
+let userLon = null;
 
 // URL del Backend
 const BASE_URL = "";
@@ -183,8 +185,9 @@ function attivaGeolocalizzazione() {
             }).addTo(map);
             
             // Salva coordinate
-            document.getElementById('btnClickMappa').dataset.lat = lat;
-            document.getElementById('btnClickMappa').dataset.lon = lon;
+            userLat = lat;
+            userLon = lon;
+            document.getElementById('btnCercaVicino').disabled = false;
             
             // Mostra info
             const geoInfo = document.getElementById('geoInfo');
@@ -216,12 +219,89 @@ function chiudiGeoInfo() {
 }
 
 /**
- * Chiudi info geolocalizzazione
+ * Cerca fontanelle vicino alla posizione GPS
  */
-function chiudiGeoInfo() {
-    const geoInfo = document.getElementById('geoInfo');
-    geoInfo.classList.add('geo-info-nascosta');
-    geoInfo.style.display = 'none';
+async function cercaVicinoMe() {
+    if (!userLat || !userLon) {
+        alert("Prima attiva la geolocalizzazione!");
+        return;
+    }
+
+    const distanza = parseFloat(document.getElementById('inputDistanza').value) || 500;
+
+    console.log(`Cercando vicino a (${userLat}, ${userLon}), entro ${distanza}m`);
+
+    try {
+        // Rimuovi marker precedenti
+        if (geomarker) map.removeLayer(geomarker);
+        if (geocircle) map.removeLayer(geocircle);
+
+        // Aggiungi marker nella posizione utente
+        geomarker = L.marker([userLat, userLon], {
+            icon: L.icon({
+                iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                iconSize: [25, 41],
+                iconAnchor: [12, 41],
+                popupAnchor: [1, -34],
+                shadowSize: [41, 41]
+            })
+        }).bindPopup(`
+            <div style="text-align: center;">
+                <b><i class="fas fa-location-dot" style="color: #10b981;"></i> La tua posizione</b>
+                <br><small>${userLat.toFixed(4)}, ${userLon.toFixed(4)}</small>
+            </div>
+        `).addTo(map).openPopup();
+
+        // Aggiungi cerchio di ricerca
+        geocircle = L.circle([userLat, userLon], {
+            radius: distanza,
+            weight: 2,
+            color: '#10b981',
+            fillColor: '#10b981',
+            fillOpacity: 0.1
+        }).addTo(map);
+
+        // Cerca fontanelle
+        const response = await fetch(`${BASE_URL}/api/fontanelle_by_distance?lat=${userLat}&lon=${userLon}&distanza=${distanza}`);
+        const fontanelle = await response.json();
+
+        // Pulisci vecchi marker (tranne il punto utente)
+        markersLayer.eachLayer(layer => {
+            if (layer !== geomarker) {
+                markersLayer.removeLayer(layer);
+            }
+        });
+
+        if (fontanelle.length === 0) {
+            alert(`Nessuna fontanella trovata entro ${distanza}m dalla tua posizione. Prova ad aumentare la distanza.`);
+            return;
+        }
+
+        // Aggiungi i marker delle fontanelle
+        fontanelle.forEach(f => {
+            const coords = f.geometry.coordinates;
+            const marker = L.marker([coords[1], coords[0]])
+                .bindPopup(`
+                    <div style="text-align: center;">
+                        <b><i class="fas fa-droplet" style="color: #38bdf8;"></i> Vedovella</b>
+                        <br><small>${f.properties.NIL}</small>
+                    </div>
+                `);
+            markersLayer.addLayer(marker);
+        });
+
+        // Zoom sulla zona
+        const group = new L.featureGroup(markersLayer.getLayers());
+        map.fitBounds(group.getBounds().pad(0.1), { animate: true, duration: 1.5 });
+
+        // Chiudi sidebar su mobile
+        document.getElementById('sidebar').classList.remove('active');
+
+    } catch (error) {
+        console.error("Errore durante la ricerca:", error);
+        alert("Errore di connessione al server.");
+    }
 }
 
 // Listener click sulla mappa - cerca automaticamente fontanelle
